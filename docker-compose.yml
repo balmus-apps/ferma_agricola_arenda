@@ -1,0 +1,13 @@
+services:
+  arenda:
+    build:
+      context: .
+      args:
+        PB_VERSION: ${PB_VERSION:-0.40.6}
+    container_name: ferma-arenda
+    restart: unless-stopped
+    ports:
+      # doar local; în față stă reverse proxy-ul (nginx/Caddy/Traefik) pentru subdomeniu + HTTPS
+      - "127.0.0.1:${ARENDA_PORT:-8090}:8090"
+    volumes:
+      - ./pb_data:/pb/pb_data   # TOATE datele (baza SQLite) - de inclus în backup

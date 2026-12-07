@@ -1,0 +1,7 @@
+pb_data/
+.env
+pocketbase
+pocketbase.exe
+*.zip
+__pycache__/
+tools/seed.json

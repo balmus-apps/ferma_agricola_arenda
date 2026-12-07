@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arenda">
+<title>Arenda – Ferma</title>
+<style>
+:root{--g:#2f6b3a;--g2:#e7f1e8;--bg:#f4f5f2;--card:#fff;--tx:#1d2420;--mut:#6b746e;--bd:#dfe3dd;--red:#b3261e;--red2:#fbe9e7;--amb:#8a5a00;--amb2:#fff4dc;--ok:#1e6b34;--ok2:#e3f3e6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button.back{background:none;border:0;color:#fff;font-size:22px;padding:0 6px 0 0;cursor:pointer}
+#sync{font-size:12px;background:rgba(255,255,255,.15);padding:4px 8px;border-radius:12px;cursor:pointer;white-space:nowrap}
+main{padding:12px 12px 90px;max-width:760px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:8px 2px 10px;color:var(--mut);text-decoration:none;font-size:12px}
+nav a b{display:block;font-size:20px;line-height:1.2}
+nav a.on{color:var(--g);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.list .card{cursor:pointer}
+.t{font-weight:600}
+.s{color:var(--mut);font-size:14px}
+.xs{color:var(--mut);font-size:12px}
+.big{font-size:18px;font-weight:700;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--g2);color:var(--g);margin-left:4px;vertical-align:1px}
+.warn{background:var(--amb2);color:var(--amb);border-radius:8px;padding:6px 8px;font-size:13px;margin-top:6px}
+.badge-ok{background:var(--ok2);color:var(--ok)}
+.badge-no{background:var(--red2);color:var(--red)}
+.status{font-size:13px;font-weight:600;padding:6px 10px;border-radius:16px;border:0;white-space:nowrap;cursor:pointer}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx)}
+textarea{min-height:70px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.search{position:sticky;top:52px;z-index:4;background:var(--bg);padding:4px 0 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.chip{border:1px solid var(--bd);background:#fff;border-radius:16px;padding:6px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;background:var(--g);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn.sec{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn.full{width:100%;margin-top:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns .btn{flex:1}
+h2{font-size:15px;margin:18px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot>div{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px}
+.tot .v{font-size:20px;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;background:#fff}
+.opt.on{border-color:var(--g);background:var(--g2)}
+.opt .v{font-weight:700;font-size:17px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;margin-top:12px;cursor:pointer;font-weight:600}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog .in{padding:16px;overflow:auto;max-height:90vh}
+dialog h3{margin:0 0 4px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90vw}
+#toast.show{opacity:1}
+.login{max-width:380px;margin:12vh auto;padding:0 16px}
+.login h1{color:var(--g);text-align:center}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+a.lnk{color:var(--g);font-weight:600;text-decoration:none;cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mut)}
+.tbl-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}
+.tbl-row:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+<script src="pocketbase.umd.js"></script>
+<script>
+"use strict";
+/* ================= Config & utilitare ================= */
+const COLS = ["titulari", "persoane", "tarlale", "contracte", "terenuri", "tarife", "plati"];
+const VARIANTE = {
+  bani:    { label: "Bani",            unit: "lei", key: "lei_ha" },
+  ulei:    { label: "Ulei",            unit: "L",   key: "ulei_l_ha" },
+  cereale: { label: "Cereale",         unit: "kg",  key: "cereale_kg_ha" },
+  floarea: { label: "Floarea-soarelui", unit: "kg", key: "floarea_kg_ha" },
+};
+const pb = new PocketBase(window.PB_URL || location.origin);
+pb.autoCancellation(false);
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const fmtHa = (n) => (Number(n) || 0).toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ha";
+const fmtN = (n) => Math.round(Number(n) || 0).toLocaleString("ro-RO");
+const fmtDate = (d) => { if (!d) return ""; const [y, m, z] = String(d).slice(0, 10).split("-"); return `${z}.${m}.${y}`; };
+const toInputDate = (d) => (d ? String(d).slice(0, 10) : "");
+const fromInputDate = (v) => (v ? v + " 12:00:00.000Z" : "");
+const today = () => new Date().toISOString().slice(0, 10);
+const newId = () => { const a = "abcdefghijklmnopqrstuvwxyz0123456789"; let s = ""; const r = crypto.getRandomValues(new Uint8Array(15)); for (const x of r) s += a[x % 36]; return s; };
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600); }
+
+/* ================= Date locale + sincronizare ================= */
+const LS_DATA = "ferma_data_v1", LS_OUT = "ferma_outbox_v1";
+let DB = emptyDB();
+let outbox = loadJSON(LS_OUT, []);
+let online = navigator.onLine, syncing = false, lastSync = null;
+
+function emptyDB() { const o = {}; for (const c of COLS) o[c] = {}; return o; }
+function loadJSON(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (_) { return def; } }
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+function persist() { saveJSON(LS_DATA, { DB, lastSync }); saveJSON(LS_OUT, outbox); }
+
+function loadCache() { const c = loadJSON(LS_DATA, null); if (c && c.DB) { DB = Object.assign(emptyDB(), c.DB); lastSync = c.lastSync; } }
+
+// Scriere: se aplică imediat local și se pune în coada de trimis
+function save(col, id, data) {
+  const isNew = !id || !DB[col][id];
+  id = id || newId();
+  DB[col][id] = Object.assign({}, DB[col][id] || {}, data, { id });
+  outbox.push({ op: isNew ? "create" : "update", col, id, data: isNew ? DB[col][id] : data });
+  persist(); sync();
+  return id;
+}
+function remove(col, id) {
+  delete DB[col][id];
+  if (col === "contracte") { // ștergere în cascadă și local
+    for (const t of Object.values(DB.terenuri)) if (t.contract === id) delete DB.terenuri[t.id];
+    for (const p of Object.values(DB.plati)) if (p.contract === id) delete DB.plati[p.id];
+  }
+  outbox.push({ op: "delete", col, id });
+  persist(); sync();
+}
+
+async function flushOutbox() {
+  while (outbox.length) {
+    const o = outbox[0];
+    try {
+      const c = pb.collection(o.col);
+      const clean = Object.assign({}, o.data); delete clean.created; delete clean.updated; delete clean.collectionId; delete clean.collectionName; delete clean.expand;
+      if (o.op === "create") {
+        try { await c.create(clean); }
+        catch (e) { if (e.status === 400 && (await exists(o.col, o.id))) await c.update(o.id, clean); else throw e; }
+      } else if (o.op === "update") {
+        try { await c.update(o.id, clean); }
+        catch (e) { if (e.status === 404) await c.create(Object.assign({ id: o.id }, DB[o.col][o.id] || clean)); else throw e; }
+      } else if (o.op === "delete") {
+        try { await c.delete(o.id); } catch (e) { if (e.status !== 404) throw e; }
+      }
+      outbox.shift(); persist();
+    } catch (e) {
+      if (!e.status) throw e; // fără rețea -> încercăm mai târziu
+      if (e.status === 401 || e.status === 403) throw e;
+      console.warn("Operație respinsă de server", o, e);
+      toast("O modificare a fost respinsă de server: " + (e.message || e.status));
+      outbox.shift(); persist();
+    }
+  }
+}
+async function exists(col, id) { try { await pb.collection(col).getOne(id); return true; } catch (_) { return false; } }
+
+async function pullAll() {
+  const fresh = emptyDB();
+  for (const c of COLS) {
+    const items = await pb.collection(c).getFullList({ batch: 500 });
+    for (const it of items) fresh[c][it.id] = it;
+  }
+  DB = fresh; lastSync = new Date().toISOString(); persist();
+}
+
+async function sync(manual) {
+  if (syncing || !pb.authStore.isValid) return;
+  syncing = true; renderSync();
+  try {
+    await flushOutbox();
+    await pullAll();
+    online = true;
+    if (manual) toast("Sincronizat ✓");
+    render();
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) { pb.authStore.clear(); render(); toast("Sesiunea a expirat, autentifică-te din nou"); }
+    else { online = false; if (manual) toast("Fără conexiune la server – lucrezi offline"); }
+  } finally { syncing = false; renderSync(); }
+}
+function renderSync() {
+  const el = $("#sync"); if (!el) return;
+  const n = outbox.length;
+  el.textContent = syncing ? "⟳ sincronizez…" : !online ? `● offline${n ? " · " + n + " de trimis" : ""}` : n ? `⟳ ${n} de trimis` : "● sincronizat";
+  el.style.color = !online ? "#ffd2cc" : "#fff";
+}
+window.addEventListener("online", () => { online = true; sync(); });
+window.addEventListener("offline", () => { online = false; renderSync(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+setInterval(() => sync(), 60000);
+
+/* ================= Model derivat ================= */
+const all = (c) => Object.values(DB[c]);
+const titularScurt = (id) => { const t = DB.titulari[id]; if (!t) return ""; const p = t.nume.split(" "); return p.length > 1 ? p.slice(1).join(" ") : t.nume; };
+const pers = (id) => DB.persoane[id] || { nume: "—" };
+const tarla = (id) => DB.tarlale[id] || { numar: "?" };
+const contractLabel = (c) => c ? `${c.numar}${c.data ? "/" + fmtDate(c.data) : ""}` : "—";
+const terenuriContract = (cid) => all("terenuri").filter((t) => t.contract === cid);
+const haContract = (cid) => terenuriContract(cid).reduce((s, t) => s + (Number(t.suprafata) || 0), 0);
+const numeComun = (t) => t.nume_comun || tarla(t.tarla).nume_comun || "";
+const tarif = (an) => all("tarife").find((t) => Number(t.an) === Number(an));
+const plata = (cid, an) => all("plati").find((p) => p.contract === cid && Number(p.an) === Number(an));
+const cantitate = (cid, an, v) => { const tf = tarif(an); if (!tf) return 0; return Math.round(haContract(cid) * (Number(tf[VARIANTE[v].key]) || 0)); };
+const aniTarife = () => all("tarife").map((t) => Number(t.an)).sort((a, b) => b - a);
+const terenLabel = (t) => `T${tarla(t.tarla).numar} · P ${t.parcela}`;
+const cmpTeren = (a, b) => (Number(tarla(a.tarla).numar) - Number(tarla(b.tarla).numar)) || String(a.parcela).localeCompare(String(b.parcela), "ro", { numeric: true });
+
+/* ================= UI de bază ================= */
+const UI = { q: { terenuri: "", arenda: "", persoane: "" }, titular: "", arendaFiltru: "neplatite", an: null };
+function shell(title, body, opts = {}) {
+  const route = location.hash.split("/")[1] || "terenuri";
+  const tab = (r, ic, l) => `<a href="#/${r}" class="${(opts.tab || route) === r ? "on" : ""}"><b>${ic}</b>${l}</a>`;
+  $("#app").innerHTML = `
+    <header>${opts.back ? `<button class="back" onclick="history.back()">←</button>` : ""}<h1>${esc(title)}</h1><span id="sync" onclick="sync(true)"></span></header>
+    <main>${body}</main>
+    <nav>${tab("terenuri", "🌾", "Terenuri")}${tab("arenda", "💰", "Arenda")}${tab("persoane", "👤", "Persoane")}${tab("mai-mult", "☰", "Mai mult")}</nav>`;
+  renderSync();
+}
+function openDlg(html) { $("#dlgIn").innerHTML = html; $("#dlg").showModal(); }
+function closeDlg() { $("#dlg").close(); }
+$("#dlg").addEventListener("click", (e) => { if (e.target.id === "dlg") closeDlg(); });
+
+function render() {
+  if (!pb.authStore.isValid) return renderLogin();
+  const [, r, id] = location.hash.split("/");
+  const keepScroll = render._last === location.hash ? window.scrollY : 0;
+  const active = document.activeElement && document.activeElement.id;
+  ({ terenuri: vTerenuri, teren: vTeren, arenda: vArenda, persoane: vPersoane, persoana: vPersoana,
+     contract: vContract, "contract-nou": vContractNou, "mai-mult": vMaiMult, tarife: vTarife,
+     tarlale: vTarlale, verificari: vVerificari }[r] || vTerenuri)(id);
+  render._last = location.hash;
+  window.scrollTo(0, keepScroll);
+  if (active && $("#" + active)) { const el = $("#" + active); el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); }
+}
+window.addEventListener("hashchange", render);
+
+/* ================= Login ================= */
+function renderLogin() {
+  $("#app").innerHTML = `<div class="login">
+    <h1>🌾 Arenda</h1>
+    <div class="card">
+      <label>Email</label><input id="em" type="email" autocomplete="username">
+      <label>Parolă</label><input id="pw" type="password" autocomplete="current-password">
+      <button class="btn full" id="lg">Intră</button>
+    </div>
+    <p class="xs" style="text-align:center">Server: ${esc(pb.baseURL)}</p></div>`;
+  const go = async () => {
+    try {
+      await pb.collection("users").authWithPassword($("#em").value.trim(), $("#pw").value);
+      loadCache(); render(); sync(true);
+    } catch (e) { toast(e.status ? "Email sau parolă greșită" : "Serverul nu răspunde"); }
+  };
+  $("#lg").onclick = go; $("#pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
+}
+
+/* ================= Terenuri ================= */
+function titularChips(onclick) {
+  const t = all("titulari").sort((a, b) => a.nume.localeCompare(b.nume, "ro"));
+  return `<div class="chips"><span class="chip ${!UI.titular ? "on" : ""}" onclick="${onclick}('')">Toți</span>${t.map((x) => `<span class="chip ${UI.titular === x.id ? "on" : ""}" onclick="${onclick}('${x.id}')">${esc(titularScurt(x.id))}</span>`).join("")}</div>`;
+}
+function setTitular(id) { UI.titular = id; render(); }
+function setQ(k, v) { UI.q[k] = v; render(); }
+
+function vTerenuri() {
+  const q = norm(UI.q.terenuri);
+  let list = all("terenuri").filter((t) => {
+    const c = DB.contracte[t.contract];
+    if (UI.titular && (!c || c.titular !== UI.titular)) return false;
+    if (!q) return true;
+    const hay = norm([`t${tarla(t.tarla).numar}`, `tarla ${tarla(t.tarla).numar}`, t.parcela, `${tarla(t.tarla).numar}-${t.parcela}`, numeComun(t), pers(t.proprietar).nume, c && pers(c.arendator).nume, c && c.numar, t.nr_tp].join(" | "));
+    return q.split(" ").every((w) => hay.includes(w));
+  }).sort(cmpTeren);
+  const ha = list.reduce((s, t) => s + (Number(t.suprafata) || 0), 0);
+  const an = anCurent();
+  const cids = [...new Set(list.map((t) => t.contract))];
+  const nPl = cids.filter((id) => (plata(id, an) || {}).platit).length;
+  const haPl = list.filter((t) => (plata(t.contract, an) || {}).platit).reduce((s, t) => s + (Number(t.suprafata) || 0), 0);
+  shell("Terenuri", `
+    <div class="search"><input id="qT" placeholder="Caută: nume, tarla, parcelă, Cârja…" value="${esc(UI.q.terenuri)}" oninput="setQ('terenuri', this.value)"></div>
+    ${titularChips("setTitular")}
+    <div class="card" onclick="location.hash='#/arenda'" style="cursor:pointer">
+      <div class="row"><div class="grow"><div class="xs">Arenda ${an}</div><div><b style="color:var(--ok)">${nPl} plătite</b> · <b style="color:var(--red)">${cids.length - nPl} neplătite</b> <span class="xs">din ${cids.length} contracte</span></div></div><span class="s">›</span></div>
+      <div style="height:8px;background:var(--red2);border-radius:4px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${ha ? (haPl / ha * 100).toFixed(1) : 0}%;background:var(--ok)"></div></div>
+      <div class="xs" style="margin-top:4px">${list.length} terenuri · ${fmtHa(ha)} · plătit pentru ${fmtHa(haPl)}</div>
+    </div>
+    <div class="list">${list.map((t) => {
+      const c = DB.contracte[t.contract] || {};
+      const nc = numeComun(t);
+      const w = t.verificare || c.verificare;
+      return `<div class="card" onclick="location.hash='#/teren/${t.id}'"><div class="row"><div class="grow">
+        <div class="t">${esc(terenLabel(t))}${nc ? `<span class="pill">${esc(nc)}</span>` : ""}${w ? " ⚠️" : ""}</div>
+        <div class="s">${esc(pers(t.proprietar).nume)}${c.arendator && c.arendator !== t.proprietar ? " → " + esc(pers(c.arendator).nume) : ""}</div>
+        <div class="xs">Contract ${esc(contractLabel(c))} · ${esc(titularScurt(c.titular))}</div>
+      </div><div style="text-align:right"><div class="big">${fmtHa(t.suprafata)}</div>${(() => { const pl = plata(c.id, an); return pl && pl.platit ? `<span class="pill badge-ok" style="margin:4px 0 0">✓ ${fmtDate(pl.data_plata).slice(0, 5)}</span>` : `<span class="pill badge-no" style="margin:4px 0 0">neplătit</span>`; })()}</div></div></div>`;
+    }).join("") || `<div class="empty">Niciun teren găsit</div>`}</div>
+    <button class="btn full sec" onclick="location.hash='#/contract-nou'">+ Contract nou</button>`);
+}
+
+function vTeren(id) {
+  const t = DB.terenuri[id]; if (!t) return vTerenuri();
+  const c = DB.contracte[t.contract] || {};
+  const tl = tarla(t.tarla);
+  const alte = all("terenuri").filter((x) => x.id !== id && x.proprietar && x.proprietar === t.proprietar).sort(cmpTeren);
+  const vecini = all("terenuri").filter((x) => x.id !== id && x.tarla === t.tarla).sort(cmpTeren);
+  const item = (x) => `<div class="card" onclick="location.hash='#/teren/${x.id}'"><div class="row"><div class="grow"><div class="t">${esc(terenLabel(x))}${numeComun(x) ? `<span class="pill">${esc(numeComun(x))}</span>` : ""}</div><div class="s">${esc(pers(x.proprietar).nume)}</div></div><div class="big">${fmtHa(x.suprafata)}</div></div></div>`;
+  shell(terenLabel(t), `
+    <div class="card">
+      <div class="row"><div class="grow"><div class="t" style="font-size:20px">${esc(terenLabel(t))}</div>${numeComun(t) ? `<div class="pill" style="margin:4px 0 0">${esc(numeComun(t))}</div>` : ""}</div><div class="big">${fmtHa(t.suprafata)}</div></div>
+      ${t.verificare ? `<div class="warn">⚠️ ${esc(t.verificare)}<br><a class="lnk" onclick="save('terenuri','${id}',{verificare:''});render()">Am verificat ✓</a></div>` : ""}
+      <div class="kv" style="margin-top:10px">
+        <span>Proprietar</span><span><a class="lnk" href="#/persoana/${t.proprietar}">${esc(pers(t.proprietar).nume)}</a></span>
+        <span>Arendator</span><span><a class="lnk" href="#/persoana/${c.arendator}">${esc(pers(c.arendator).nume)}</a></span>
+        <span>Contract</span><span><a class="lnk" href="#/contract/${c.id}">${esc(contractLabel(c))}</a> · ${esc(titularScurt(c.titular))}</span>
+        <span>Nr. T.P.</span><span>${esc(t.nr_tp || "—")}</span>
+        <span>Arenda ${anCurent()}</span><span>${(() => { const pl = plata(c.id, anCurent()); return pl && pl.platit ? `<b style="color:var(--ok)">✓ plătit pe ${fmtDate(pl.data_plata)}</b> · ${VARIANTE[pl.varianta || "bani"].label.toLowerCase()}` : `<b style="color:var(--red)">neplătit</b>`; })()} · <a class="lnk" onclick="dlgPlata('${c.id}', ${anCurent()})">modifică</a></span>
+        ${t.observatii ? `<span>Observații</span><span>${esc(t.observatii)}</span>` : ""}
+      </div>
+      <div class="btns"><button class="btn sec" onclick="dlgTeren('${id}')">✏️ Modifică</button></div>
+    </div>
+    ${alte.length ? `<h2>Alte terenuri ale proprietarului (${alte.length})</h2><div class="list">${alte.map(item).join("")}</div>` : ""}
+    <h2>Tot în tarla ${esc(tl.numar)}${tl.nume_comun ? " – " + esc(tl.nume_comun) : ""} (${vecini.length})</h2>
+    <div class="list">${vecini.map(item).join("") || `<div class="empty">Nu mai sunt alte terenuri în această tarla</div>`}</div>`, { back: true, tab: "terenuri" });
+}
+
+function tarlaIdFromNumar(nr) {
+  nr = String(nr).trim(); if (!nr) return null;
+  const ex = all("tarlale").find((x) => String(x.numar) === nr);
+  return ex ? ex.id : save("tarlale", null, { numar: nr, nume_comun: "", localitate: "" });
+}
+function persoanaIdFromNume(nume) {
+  nume = String(nume).replace(/\s+/g, " ").trim(); if (!nume) return "";
+  const k = norm(nume);
+  const ex = all("persoane").find((p) => (p.cheie || norm(p.nume)) === k);
+  return ex ? ex.id : save("persoane", null, { nume, cheie: k, telefon: "", localitate: "", observatii: "" });
+}
+function persDatalist() { return `<datalist id="dlPers">${all("persoane").map((p) => `<option value="${esc(p.nume)}">`).join("")}</datalist>`; }
+
+function dlgTeren(id, contractId) {
+  const t = id ? DB.terenuri[id] : { contract: contractId, suprafata: "", parcela: "" };
+  const tl = t.tarla ? tarla(t.tarla) : { numar: "", nume_comun: "" };
+  openDlg(`<h3>${id ? "Modifică terenul" : "Teren nou"}</h3>
+    <div class="row"><div class="grow"><label>Tarla</label><input id="fT" inputmode="numeric" value="${esc(tl.numar)}"></div>
+    <div class="grow"><label>Parcela</label><input id="fP" value="${esc(t.parcela)}"></div></div>
+    <div class="row"><div class="grow"><label>Suprafața (ha)</label><input id="fS" inputmode="decimal" value="${esc(String(t.suprafata ?? "").replace(".", ","))}"></div>
+    <div class="grow"><label>Nr. T.P.</label><input id="fTP" value="${esc(t.nr_tp || "")}"></div></div>
+    <label>Proprietar (de pe titlu)</label><input id="fPr" list="dlPers" value="${esc(t.proprietar ? pers(t.proprietar).nume : "")}">${persDatalist()}
+    <label>Nume comun doar pentru acest teren <span class="xs">(gol = îl ia de la tarla${tl.nume_comun ? ": " + esc(tl.nume_comun) : ""})</span></label><input id="fNC" value="${esc(t.nume_comun || "")}">
+    <label>Observații</label><textarea id="fO">${esc(t.observatii || "")}</textarea>
+    <div class="btns">${id ? `<button class="btn danger" onclick="if(confirm('Ștergi terenul?')){remove('terenuri','${id}');closeDlg();history.back()}">Șterge</button>` : ""}<button class="btn sec" onclick="closeDlg()">Renunță</button><button class="btn" id="fOk">Salvează</button></div>`);
+  $("#fOk").onclick = () => {
+    const s = parseFloat($("#fS").value.replace(",", "."));
+    if (!$("#fT").value.trim() || !$("#fP").value.trim() || !(s > 0)) return toast("Completează tarla, parcela și suprafața");
+    const data = { contract: t.contract, tarla: tarlaIdFromNumar($("#fT").value), parcela: $("#fP").value.trim(), suprafata: s,
+      nr_tp: $("#fTP").value.trim(), proprietar: persoanaIdFromNume($("#fPr").value), nume_comun: $("#fNC").value.trim(), observatii: $("#fO").value.trim() };
+    if (!id) Object.assign(data, { verificare: "" });
+    save("terenuri", id, data); closeDlg(); render(); toast("Salvat ✓");
+  };
+}
+
+/* ================= Arenda ================= */
+function anCurent() { const ani = aniTarife(); const y = new Date().getFullYear(); return UI.an || (ani.includes(y) ? y : ani[0] || y); }
+function setAn(v) { UI.an = Number(v); render(); }
+function setArendaFiltru(v) { UI.arendaFiltru = v; render(); }
+
+function vArenda() {
+  const an = anCurent(); const tf = tarif(an); const q = norm(UI.q.arenda);
+  const rows = all("contracte").filter((c) => !UI.titular || c.titular === UI.titular).map((c) => {
+    const p = plata(c.id, an); const v = (p && p.varianta) || "bani";
+    return { c, p, v, ha: haContract(c.id), cant: p && p.platit && p.cantitate ? p.cantitate : cantitate(c.id, an, v), platit: !!(p && p.platit) };
+  }).filter((r) => r.ha > 0);
+  const tot = {}; for (const k in VARIANTE) tot[k] = { dat: 0, rest: 0 };
+  for (const r of rows) tot[r.v][r.platit ? "dat" : "rest"] += r.cant;
+  const nNe = rows.filter((r) => !r.platit).length;
+  let list = rows.filter((r) => UI.arendaFiltru === "toate" || (UI.arendaFiltru === "platite") === r.platit)
+    .filter((r) => !q || q.split(" ").every((w) => norm([pers(r.c.arendator).nume, r.c.numar].join(" ")).includes(w)))
+    .sort((a, b) => pers(a.c.arendator).nume.localeCompare(pers(b.c.arendator).nume, "ro"));
+  const box = (k) => `<div><div class="xs">${VARIANTE[k].label}</div><div class="v">${fmtN(tot[k].rest)} <span class="s">${VARIANTE[k].unit}</span></div><div class="xs">de dat · ${fmtN(tot[k].dat)} ${VARIANTE[k].unit} dat</div></div>`;
+  shell("Arenda " + an, `
+    <div class="row" style="margin-bottom:8px"><select style="width:auto" onchange="setAn(this.value)">${aniTarife().map((y) => `<option ${y === an ? "selected" : ""}>${y}</option>`).join("")}</select>
+      <div class="xs grow">${tf ? `${fmtN(tf.lei_ha)} lei · ${fmtN(tf.ulei_l_ha)} L ulei · ${fmtN(tf.cereale_kg_ha)} kg cereale · ${fmtN(tf.floarea_kg_ha)} kg floarea / ha` : `<a class="lnk" href="#/tarife">Setează tarifele pentru ${an}</a>`}</div></div>
+    <div class="tot">${Object.keys(VARIANTE).map(box).join("")}</div>
+    <div class="s" style="margin:10px 4px">${rows.length - nNe} din ${rows.length} contracte plătite · <b style="color:var(--red)">${nNe} neplătite</b></div>
+    <div class="search"><input id="qA" placeholder="Caută arendator sau nr. contract" value="${esc(UI.q.arenda)}" oninput="setQ('arenda', this.value)"></div>
+    <div class="chips">${[["neplatite", "Neplătite"], ["platite", "Plătite"], ["toate", "Toate"]].map(([k, l]) => `<span class="chip ${UI.arendaFiltru === k ? "on" : ""}" onclick="setArendaFiltru('${k}')">${l}</span>`).join("")}</div>
+    ${titularChips("setTitular")}
+    <div class="list">${list.map((r) => `<div class="card" onclick="dlgPlata('${r.c.id}', ${an})"><div class="row"><div class="grow">
+        <div class="t">${esc(pers(r.c.arendator).nume)}${r.c.verificare ? " ⚠️" : ""}</div>
+        <div class="xs">Contract ${esc(contractLabel(r.c))} · ${fmtHa(r.ha)} · ${esc(titularScurt(r.c.titular))}</div>
+        <div class="s">${VARIANTE[r.v].label}: <b>${fmtN(r.cant)} ${VARIANTE[r.v].unit}</b>${r.p && r.p.platit ? ` · ${fmtDate(r.p.data_plata)}${r.p.ridicat_de ? " · " + esc(r.p.ridicat_de) : ""}` : ""}</div>
+      </div><span class="status ${r.platit ? "badge-ok" : "badge-no"}">${r.platit ? "✓ Plătit" : "Neplătit"}</span></div></div>`).join("") || `<div class="empty">${UI.arendaFiltru === "neplatite" ? "Toți au primit arenda 🎉" : "Nimic de afișat"}</div>`}</div>`);
+}
+
+function dlgPlata(cid, an) {
+  const c = DB.contracte[cid]; const p = plata(cid, an) || {}; const ha = haContract(cid);
+  if (!tarif(an)) { toast("Setează întâi tarifele pentru " + an); location.hash = "#/tarife"; return; }
+  let v = p.varianta || "bani";
+  openDlg(`<h3>${esc(pers(c.arendator).nume)}</h3>
+    <div class="s">Contract ${esc(contractLabel(c))} · ${fmtHa(ha)} · arenda ${an}</div>
+    ${p.platit ? `<div class="sw badge-ok" style="cursor:default"><span>✓ Plătit pe ${fmtDate(p.data_plata)}</span><span>🟢</span></div>`
+               : `<div class="sw badge-no" style="cursor:default"><span>Încă neplătit</span><span>🔴</span></div>`}
+    <label>Ce variantă a ales?</label>
+    <div class="opts">${Object.keys(VARIANTE).map((k) => `<div class="opt ${v === k ? "on" : ""}" data-v="${k}"><div class="xs">${VARIANTE[k].label}</div><div class="v">${fmtN(cantitate(cid, an, k))} ${VARIANTE[k].unit}</div></div>`).join("")}</div>
+    <div class="row"><div class="grow"><label>Data plății</label><input id="pD" type="date" value="${toInputDate(p.data_plata) || today()}"></div>
+    <div class="grow"><label>Cine a ridicat</label><input id="pR" list="dlPers" value="${esc(p.ridicat_de || pers(c.arendator).nume)}"></div></div>${persDatalist()}
+    <label>Observații</label><textarea id="pO" placeholder="ex. a mai rămas de dat 10 L">${esc(p.observatii || "")}</textarea>
+    ${p.platit
+      ? `<button class="btn full" id="pPay">💾 Salvează modificările</button>
+         <div class="btns"><button class="btn danger" id="pUnpay">Anulează plata</button><button class="btn sec" onclick="closeDlg()">Închide</button></div>`
+      : `<button class="btn full" id="pPay" style="padding:14px;font-size:17px">✓ A primit arenda</button>
+         <div class="btns"><button class="btn sec" id="pSave">Salvează doar varianta</button><button class="btn sec" onclick="closeDlg()">Renunță</button></div>`}`);
+  document.querySelectorAll(".opt").forEach((el) => el.onclick = () => {
+    v = el.dataset.v; document.querySelectorAll(".opt").forEach((x) => x.classList.toggle("on", x === el));
+  });
+  const doSave = (platit) => {
+    const d = $("#pD").value || today();
+    save("plati", p.id, { contract: cid, an: Number(an), varianta: v, cantitate: cantitate(cid, an, v), platit,
+      data_plata: platit ? fromInputDate(d) : "", ridicat_de: platit ? $("#pR").value.trim() : "", observatii: $("#pO").value.trim() });
+    closeDlg(); render();
+    toast(platit ? `Plătit pe ${fmtDate(d)} ✓` : "Salvat (neplătit)");
+  };
+  $("#pPay").onclick = () => doSave(true);
+  if ($("#pSave")) $("#pSave").onclick = () => doSave(false);
+  if ($("#pUnpay")) $("#pUnpay").onclick = () => { if (confirm("Marchezi din nou ca NEPLĂTIT?")) doSave(false); };
+}
+
+/* ================= Persoane ================= */
+function vPersoane() {
+  const q = norm(UI.q.persoane);
+  const cnt = {}; const ha = {};
+  for (const c of all("contracte")) { cnt[c.arendator] = (cnt[c.arendator] || 0) + 1; ha[c.arendator] = (ha[c.arendator] || 0) + haContract(c.id); }
+  const prop = {}; for (const t of all("terenuri")) prop[t.proprietar] = (prop[t.proprietar] || 0) + 1;
+  const list = all("persoane").filter((p) => !q || q.split(" ").every((w) => norm(p.nume + " " + (p.telefon || "") + " " + (p.localitate || "")).includes(w)))
+    .sort((a, b) => (cnt[b.id] ? 1 : 0) - (cnt[a.id] ? 1 : 0) || a.nume.localeCompare(b.nume, "ro"));
+  shell("Persoane", `
+    <div class="search"><input id="qP" placeholder="Caută persoană" value="${esc(UI.q.persoane)}" oninput="setQ('persoane', this.value)"></div>
+    <div class="s" style="margin:0 4px 8px">Arendatorii (cei care primesc arenda) apar primii.</div>
+    <div class="list">${list.map((p) => `<div class="card" onclick="location.hash='#/persoana/${p.id}'"><div class="row"><div class="grow">
+      <div class="t">${esc(p.nume)}</div>
+      <div class="xs">${cnt[p.id] ? `Arendator: ${cnt[p.id]} contract${cnt[p.id] > 1 ? "e" : ""} · ${fmtHa(ha[p.id])}` : ""}${cnt[p.id] && prop[p.id] ? " · " : ""}${prop[p.id] ? `Proprietar: ${prop[p.id]} teren${prop[p.id] > 1 ? "uri" : ""}` : ""}${p.telefon ? " · 📞 " + esc(p.telefon) : ""}</div>
+    </div></div></div>`).join("") || `<div class="empty">Nimeni găsit</div>`}</div>`);
+}
+
+function vPersoana(id) {
+  const p = DB.persoane[id]; if (!p) return vPersoane();
+  const contr = all("contracte").filter((c) => c.arendator === id);
+  const ter = all("terenuri").filter((t) => t.proprietar === id).sort(cmpTeren);
+  const ani = aniTarife();
+  shell(p.nume, `
+    <div class="card">
+      <div class="t" style="font-size:20px">${esc(p.nume)}</div>
+      <div class="kv" style="margin-top:8px">
+        <span>Telefon</span><span>${p.telefon ? `<a class="lnk" href="tel:${esc(p.telefon)}">📞 ${esc(p.telefon)}</a>` : "—"}</span>
+        <span>Localitate</span><span>${esc(p.localitate || "—")}</span>
+        ${p.observatii ? `<span>Observații</span><span>${esc(p.observatii)}</span>` : ""}
+      </div>
+      <div class="btns"><button class="btn sec" onclick="dlgPersoana('${id}')">✏️ Modifică</button></div>
+    </div>
+    ${contr.length ? `<h2>Primește arenda pentru (${contr.length} ${contr.length > 1 ? "contracte" : "contract"})</h2>` + contr.map((c) => `
+      <div class="card" onclick="location.hash='#/contract/${c.id}'">
+        <div class="row"><div class="grow"><div class="t">Contract ${esc(contractLabel(c))}${c.verificare ? " ⚠️" : ""}</div><div class="xs">${esc(titularScurt(c.titular))} · ${terenuriContract(c.id).length} teren(uri)</div></div><div class="big">${fmtHa(haContract(c.id))}</div></div>
+        ${ani.length ? `<div style="margin-top:6px">${ani.slice(0, 4).map((an) => { const pl = plata(c.id, an); return `<span class="pill ${pl && pl.platit ? "badge-ok" : "badge-no"}" style="margin:2px 4px 0 0">${an}: ${pl && pl.platit ? "✓ " + VARIANTE[pl.varianta || "bani"].label.toLowerCase() : "neplătit"}</span>`; }).join("")}</div>` : ""}
+      </div>`).join("") : ""}
+    ${ter.length ? `<h2>Proprietar pe titlu (${ter.length} terenuri)</h2><div class="list">` + ter.map((t) => `<div class="card" onclick="location.hash='#/teren/${t.id}'"><div class="row"><div class="grow"><div class="t">${esc(terenLabel(t))}${numeComun(t) ? `<span class="pill">${esc(numeComun(t))}</span>` : ""}</div><div class="xs">Arendator: ${esc(pers((DB.contracte[t.contract] || {}).arendator).nume)}</div></div><div class="big">${fmtHa(t.suprafata)}</div></div></div>`).join("") + "</div>" : ""}`, { back: true, tab: "persoane" });
+}
+
+function dlgPersoana(id) {
+  const p = DB.persoane[id];
+  openDlg(`<h3>Modifică persoana</h3>
+    <label>Nume</label><input id="nN" value="${esc(p.nume)}">
+    <label>Telefon</label><input id="nT" type="tel" value="${esc(p.telefon || "")}">
+    <label>Localitate</label><input id="nL" value="${esc(p.localitate || "")}">
+    <label>Observații</label><textarea id="nO">${esc(p.observatii || "")}</textarea>
+    <div class="btns"><button class="btn sec" onclick="closeDlg()">Renunță</button><button class="btn" id="nOk">Salvează</button></div>`);
+  $("#nOk").onclick = () => {
+    const nume = $("#nN").value.replace(/\s+/g, " ").trim(); if (!nume) return toast("Numele e obligatoriu");
+    save("persoane", id, { nume, cheie: norm(nume), telefon: $("#nT").value.trim(), localitate: $("#nL").value.trim(), observatii: $("#nO").value.trim() });
+    closeDlg(); render(); toast("Salvat ✓");
+  };
+}
+
+/* ================= Contracte ================= */
+function vContract(id) {
+  const c = DB.contracte[id]; if (!c) return vTerenuri();
+  const ter = terenuriContract(id).sort(cmpTeren);
+  const istoric = all("plati").filter((p) => p.contract === id).sort((a, b) => b.an - a.an);
+  const exp = c.data_expirare && c.data_expirare.slice(0, 10) < today();
+  shell("Contract " + c.numar, `
+    <div class="card">
+      <div class="row"><div class="grow"><div class="t" style="font-size:20px">Contract ${esc(contractLabel(c))}</div><div class="s">${esc(titularScurt(c.titular))}</div></div><div class="big">${fmtHa(haContract(id))}</div></div>
+      ${c.verificare ? `<div class="warn">⚠️ ${esc(c.verificare)}<br><a class="lnk" onclick="save('contracte','${id}',{verificare:''});render()">Am verificat ✓</a></div>` : ""}
+      <div class="kv" style="margin-top:10px">
+        <span>Arendator</span><span><a class="lnk" href="#/persoana/${c.arendator}">${esc(pers(c.arendator).nume)}</a></span>
+        <span>Expiră</span><span style="${exp ? "color:var(--red);font-weight:600" : ""}">${c.data_expirare ? fmtDate(c.data_expirare) + (exp ? " (expirat)" : "") : "—"}</span>
+        ${c.observatii ? `<span>Observații</span><span>${esc(c.observatii)}</span>` : ""}
+      </div>
+      <div class="btns"><button class="btn sec" onclick="dlgContract('${id}')">✏️ Modifică</button><button class="btn" onclick="dlgPlata('${id}', ${anCurent()})">💰 Arenda ${anCurent()}</button></div>
+    </div>
+    <h2>Terenuri în contract (${ter.length})</h2>
+    <div class="list">${ter.map((t) => `<div class="card" onclick="location.hash='#/teren/${t.id}'"><div class="row"><div class="grow"><div class="t">${esc(terenLabel(t))}${numeComun(t) ? `<span class="pill">${esc(numeComun(t))}</span>` : ""}${t.verificare ? " ⚠️" : ""}</div><div class="xs">Proprietar: ${esc(pers(t.proprietar).nume)} · T.P. ${esc(t.nr_tp || "—")}</div></div><div class="big">${fmtHa(t.suprafata)}</div></div></div>`).join("")}</div>
+    <button class="btn full sec" onclick="dlgTeren(null,'${id}')">+ Adaugă teren în contract</button>
+    <h2>Istoric arendă</h2>
+    <div class="card">${istoric.map((p) => `<div class="tbl-row"><span><b>${p.an}</b> · ${VARIANTE[p.varianta || "bani"].label}: ${fmtN(p.cantitate)} ${VARIANTE[p.varianta || "bani"].unit}</span><span class="${p.platit ? "" : "s"}">${p.platit ? "✓ " + fmtDate(p.data_plata) + (p.ridicat_de ? " · " + esc(p.ridicat_de) : "") : "neplătit"}</span></div>`).join("") || `<div class="s">Încă nimic înregistrat</div>`}</div>`, { back: true, tab: "terenuri" });
+}
+
+function contractForm(c) {
+  return `<div class="row"><div class="grow"><label>Nr. contract</label><input id="cN" value="${esc(c.numar || "")}"></div>
+    <div class="grow"><label>Data</label><input id="cD" type="date" value="${toInputDate(c.data)}"></div></div>
+    <label>Arendator (cel care primește arenda)</label><input id="cA" list="dlPers" value="${esc(c.arendator ? pers(c.arendator).nume : "")}">${persDatalist()}
+    <div class="row"><div class="grow"><label>Pe numele</label><select id="cTi">${all("titulari").map((t) => `<option value="${t.id}" ${c.titular === t.id ? "selected" : ""}>${esc(t.nume)}</option>`).join("")}</select></div>
+    <div class="grow"><label>Expiră la</label><input id="cE" type="date" value="${toInputDate(c.data_expirare)}"></div></div>
+    <label>Observații</label><textarea id="cO">${esc(c.observatii || "")}</textarea>`;
+}
+function readContractForm() {
+  if (!$("#cN").value.trim() || !$("#cA").value.trim()) { toast("Completează numărul și arendatorul"); return null; }
+  return { numar: $("#cN").value.trim(), data: fromInputDate($("#cD").value), arendator: persoanaIdFromNume($("#cA").value),
+    titular: $("#cTi").value, data_expirare: fromInputDate($("#cE").value), observatii: $("#cO").value.trim() };
+}
+function dlgContract(id) {
+  const c = DB.contracte[id];
+  openDlg(`<h3>Modifică contractul</h3>${contractForm(c)}
+    <div class="btns"><button class="btn danger" onclick="if(confirm('Ștergi contractul cu toate terenurile și plățile lui?')){remove('contracte','${id}');closeDlg();location.hash='#/terenuri'}">Șterge</button><button class="btn sec" onclick="closeDlg()">Renunță</button><button class="btn" id="cOk">Salvează</button></div>`);
+  $("#cOk").onclick = () => { const d = readContractForm(); if (!d) return; save("contracte", id, d); closeDlg(); render(); toast("Salvat ✓"); };
+}
+function vContractNou() {
+  shell("Contract nou", `<div class="card">${contractForm({ titular: UI.titular || (all("titulari")[0] || {}).id })}
+    <button class="btn full" id="cOk">Creează contractul</button></div>
+    <p class="s">După creare poți adăuga terenurile din contract.</p>`, { back: true, tab: "terenuri" });
+  $("#cOk").onclick = () => { const d = readContractForm(); if (!d) return; const id = save("contracte", null, Object.assign(d, { verificare: "" })); location.hash = "#/contract/" + id; setTimeout(() => dlgTeren(null, id), 50); };
+}
+
+/* ================= Mai mult ================= */
+function vMaiMult() {
+  const nVer = all("terenuri").filter((t) => t.verificare).length + all("contracte").filter((c) => c.verificare).length;
+  const ha = all("terenuri").reduce((s, t) => s + (Number(t.suprafata) || 0), 0);
+  const it = (h, ic, t, s) => `<div class="card" onclick="${h}"><div class="row"><b style="font-size:22px">${ic}</b><div class="grow"><div class="t">${t}</div><div class="xs">${s}</div></div><span class="s">›</span></div></div>`;
+  shell("Mai mult", `
+    <div class="card"><div class="kv"><span>Terenuri</span><span><b>${all("terenuri").length}</b> · ${fmtHa(ha)}</span><span>Contracte</span><span>${all("contracte").length}</span><span>Persoane</span><span>${all("persoane").length}</span><span>Ultima sincronizare</span><span>${lastSync ? new Date(lastSync).toLocaleString("ro-RO") : "—"}</span></div></div>
+    <div class="list">
+      ${it("location.hash='#/verificari'", "⚠️", `De verificat (${nVer})`, "Greșeli posibile găsite la importul din Excel")}
+      ${it("location.hash='#/tarlale'", "🗺️", "Tarlale și nume comune", "ex. Tarla 43 = Cârja")}
+      ${it("location.hash='#/tarife'", "📈", "Tarife arendă pe ani", "lei / ulei / cereale / floarea-soarelui pe ha")}
+      ${it("location.hash='#/contract-nou'", "➕", "Contract nou", "")}
+      ${it("exportCSV()", "📄", "Export Excel (CSV)", "Lista cu terenuri și arenda " + anCurent())}
+      ${it("sync(true)", "🔄", "Sincronizează acum", outbox.length ? outbox.length + " modificări de trimis" : "")}
+      ${it("if(confirm('Te deconectezi?')){pb.authStore.clear();render()}", "🚪", "Deconectare", esc((pb.authStore.record || pb.authStore.model || {}).email || ""))}
+    </div>`);
+}
+
+function vTarife() {
+  const list = all("tarife").sort((a, b) => b.an - a.an);
+  shell("Tarife arendă", `
+    <p class="s">Cât se dă pe hectar, pentru fiecare an. Proprietarul alege una dintre variante.</p>
+    ${list.map((t) => `<div class="card" onclick="dlgTarif('${t.id}')"><div class="row"><div class="grow"><div class="t">${t.an}</div><div class="s">${fmtN(t.lei_ha)} lei · ${fmtN(t.ulei_l_ha)} L ulei · ${fmtN(t.cereale_kg_ha)} kg cereale · ${fmtN(t.floarea_kg_ha)} kg floarea</div></div><span class="s">✏️</span></div></div>`).join("")}
+    <button class="btn full sec" onclick="dlgTarif()">+ An nou</button>`, { back: true, tab: "mai-mult" });
+}
+function dlgTarif(id) {
+  const last = all("tarife").sort((a, b) => b.an - a.an)[0] || {};
+  const t = id ? DB.tarife[id] : Object.assign({}, last, { an: (Number(last.an) || new Date().getFullYear() - 1) + 1, id: undefined });
+  const f = (k, l) => `<label>${l}</label><input id="t_${k}" inputmode="decimal" value="${esc(t[k] ?? "")}">`;
+  openDlg(`<h3>${id ? "Tarife " + t.an : "Tarife an nou"}</h3>${f("an", "An")}${f("lei_ha", "Lei / ha")}${f("ulei_l_ha", "Ulei – litri / ha")}${f("cereale_kg_ha", "Cereale – kg / ha")}${f("floarea_kg_ha", "Floarea-soarelui – kg / ha")}
+    <div class="btns"><button class="btn sec" onclick="closeDlg()">Renunță</button><button class="btn" id="tOk">Salvează</button></div>`);
+  $("#tOk").onclick = () => {
+    const d = {}; for (const k of ["an", "lei_ha", "ulei_l_ha", "cereale_kg_ha", "floarea_kg_ha"]) d[k] = Number(String($("#t_" + k).value).replace(",", ".")) || 0;
+    if (!d.an) return toast("Anul e obligatoriu");
+    if (all("tarife").some((x) => x.id !== id && Number(x.an) === d.an)) return toast("Există deja tarife pentru " + d.an);
+    save("tarife", id, d); closeDlg(); render(); toast("Salvat ✓");
+  };
+}
+
+function vTarlale() {
+  const list = all("tarlale").sort((a, b) => Number(a.numar) - Number(b.numar));
+  shell("Tarlale", `
+    <p class="s">Numele comun pus aici apare la toate terenurile din tarla și poate fi căutat (ex. „Cârja”, „Sărata”).</p>
+    ${list.map((t) => { const ter = all("terenuri").filter((x) => x.tarla === t.id); return `<div class="card" onclick="dlgTarla('${t.id}')"><div class="row"><div class="grow"><div class="t">Tarla ${esc(t.numar)}${t.nume_comun ? `<span class="pill">${esc(t.nume_comun)}</span>` : ""}</div><div class="xs">${ter.length} terenuri · ${fmtHa(ter.reduce((s, x) => s + (Number(x.suprafata) || 0), 0))}${t.localitate ? " · " + esc(t.localitate) : ""}</div></div><span class="s">✏️</span></div></div>`; }).join("")}`, { back: true, tab: "mai-mult" });
+}
+function dlgTarla(id) {
+  const t = DB.tarlale[id];
+  openDlg(`<h3>Tarla ${esc(t.numar)}</h3><label>Nume comun</label><input id="lN" value="${esc(t.nume_comun || "")}" placeholder="ex. Cârja"><label>Localitate</label><input id="lL" value="${esc(t.localitate || "")}">
+    <div class="btns"><button class="btn sec" onclick="closeDlg()">Renunță</button><button class="btn" id="lOk">Salvează</button></div>`);
+  $("#lOk").onclick = () => { save("tarlale", id, { nume_comun: $("#lN").value.trim(), localitate: $("#lL").value.trim() }); closeDlg(); render(); toast("Salvat ✓"); };
+  setTimeout(() => $("#lN").focus(), 50);
+}
+
+function vVerificari() {
+  const ter = all("terenuri").filter((t) => t.verificare).sort(cmpTeren);
+  const con = all("contracte").filter((c) => c.verificare).sort((a, b) => String(a.numar).localeCompare(String(b.numar), "ro", { numeric: true }));
+  shell("De verificat", `
+    <p class="s">Lucruri care par greșite în tabelul din Excel. Deschide, corectează dacă e cazul, apoi apasă „Am verificat ✓”.</p>
+    <h2>Contracte (${con.length})</h2><div class="list">${con.map((c) => `<div class="card" onclick="location.hash='#/contract/${c.id}'"><div class="t">Contract ${esc(contractLabel(c))} · ${esc(pers(c.arendator).nume)}</div><div class="warn">${esc(c.verificare)}</div></div>`).join("") || `<div class="empty">Nimic ✓</div>`}</div>
+    <h2>Terenuri (${ter.length})</h2><div class="list">${ter.map((t) => `<div class="card" onclick="location.hash='#/teren/${t.id}'"><div class="t">${esc(terenLabel(t))} · ${esc(pers(t.proprietar).nume)}</div><div class="warn">${esc(t.verificare)}</div></div>`).join("") || `<div class="empty">Nimic ✓</div>`}</div>`, { back: true, tab: "mai-mult" });
+}
+
+function exportCSV() {
+  const an = anCurent();
+  const head = ["Pe numele", "Nr. contract", "Data contract", "Arendator", "Proprietar", "Tarla", "Parcela", "Nume comun", "Suprafata (ha)", "Nr. T.P.", `Arenda ${an} varianta`, `Arenda ${an} cantitate contract`, `Arenda ${an} platit`, "Data plata", "Ridicat de"];
+  const rows = all("terenuri").sort(cmpTeren).map((t) => {
+    const c = DB.contracte[t.contract] || {}; const p = plata(c.id, an) || {}; const v = p.varianta || "bani";
+    return [DB.titulari[c.titular]?.nume, c.numar, fmtDate(c.data), pers(c.arendator).nume, pers(t.proprietar).nume, tarla(t.tarla).numar, t.parcela, numeComun(t),
+      String(t.suprafata).replace(".", ","), t.nr_tp, VARIANTE[v].label, `${p.cantitate || cantitate(c.id, an, v)} ${VARIANTE[v].unit}`, p.platit ? "DA" : "NU", fmtDate(p.data_plata), p.ridicat_de];
+  });
+  const csv = "﻿" + [head, ...rows].map((r) => r.map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `arenda_${an}_${today()}.csv`; a.click();
+}
+
+/* ================= Pornire ================= */
+loadCache();
+render();
+if (pb.authStore.isValid) sync();
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

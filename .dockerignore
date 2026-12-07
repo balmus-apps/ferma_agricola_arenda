@@ -1,0 +1,6 @@
+pb_data
+.git
+.env
+tools
+*.md
+*.zip
