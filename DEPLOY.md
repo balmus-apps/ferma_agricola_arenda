@@ -15,7 +15,7 @@ Server: proxy (80/443, TLS) ──rețeaua web──▶ ferma-arenda-app:8090 �
 `<tag>` = primele 7 caractere ale sha-ului commit-ului. `ARENDA_TAG` din `.env` spune care rulează, iar
 `.deploy/current` / `.deploy/previous` din checkout țin minte ultimele două puse în producție.
 
-Mai jos domeniul e `arenda.alphatech.ro`; dacă e altul, înlocuiește-l peste tot (și în `.env`).
+Aplicația e servită la `https://ferma.alphatech.ro`.
 
 ## Versiune nouă
 
@@ -48,7 +48,7 @@ Migrațiile noi din `pb_migrations/` se aplică automat la pornire.
 
 ## Server: prima dată
 
-1. **DNS.** Un record A pentru `arenda.alphatech.ro` către IP-ul serverului. Trebuie să se rezolve înainte de
+1. **DNS.** Un record A pentru `ferma.alphatech.ro` către IP-ul serverului. Trebuie să se rezolve înainte de
    pasul 8, altfel Caddy nu poate obține certificatul.
 2. **Acces la imagine.** Pachetul `ghcr.io/georgepopaev/ferma-arenda` trebuie să rămână **privat** (imaginea conține
    datele inițiale cu nume de persoane). Serverul e deja logat în `ghcr.io` cu contul `balmus-apps`, pentru celelalte
@@ -63,7 +63,7 @@ Migrațiile noi din `pb_migrations/` se aplică automat la pornire.
    git clone https://github.com/georgePopaEv/ferma_agricola_arenda.git /root/repo/ferma_agricola_arenda
    ```
    Pe server se folosesc doar `docker-compose*.yml`, `scripts/` și `.env`.
-4. **`.env`:** `cp .env.example .env`, apoi `SITE_DOMAIN=arenda.alphatech.ro` (doar host-ul, fără `https://`).
+4. **`.env`:** `cp .env.example .env`, apoi `SITE_DOMAIN=ferma.alphatech.ro` (doar host-ul, fără `https://`).
 5. **Dacă aplicația rula deja după vechiul `DEPLOY.md`** (date în `./pb_data`, container `ferma-arenda`): mută
    datele în volum **înainte** de primul deploy, altfel aplicația pornește pe o bază goală și încarcă din nou datele
    inițiale. Vezi „Mutarea datelor din vechiul `./pb_data`” mai jos.
@@ -82,7 +82,7 @@ Migrațiile noi din `pb_migrations/` se aplică automat la pornire.
    # --- ferma-arenda ------------------------------------------------------------
    # PocketBase: aplicația (PWA), API-ul și admin-ul /_/. Realtime-ul e SSE, pe care
    # Caddy îl transmite fără buffer.
-   arenda.alphatech.ro {
+   ferma.alphatech.ro {
    	encode gzip
    	reverse_proxy ferma-arenda-app:8090 {
    		header_up X-Forwarded-For {client_ip}
@@ -99,8 +99,8 @@ Migrațiile noi din `pb_migrations/` se aplică automat la pornire.
    ```
    **Validează întâi mereu:** un Caddyfile care nu se poate citi oprește toate site-urile de pe server, nu doar
    pe acesta.
-9. **Setări PocketBase** (`https://arenda.alphatech.ro/_/` → *Settings* → *Application*):
-   - *Application URL*: `https://arenda.alphatech.ro`
+9. **Setări PocketBase** (`https://ferma.alphatech.ro/_/` → *Settings* → *Application*):
+   - *Application URL*: `https://ferma.alphatech.ro`
    - *Trusted proxy* → *User IP proxy headers*: `X-Forwarded-For`. Proxy-ul comun înlocuiește acest header cu IP-ul
      real al vizitatorului; fără setare, log-urile și limitările pe IP văd doar IP-ul proxy-ului.
 10. **Backup nocturn** la 03:45 (după celelalte aplicații). Se păstrează împreună cu cele dinainte de deploy,
