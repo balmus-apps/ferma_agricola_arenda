@@ -1,0 +1,51 @@
+# Overlay de producție, în spatele proxy-ului comun de pe server (repo/proxy):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build
+#
+# Normal se rulează prin scripts/deploy.sh <tag>. Imaginile le construiește workflow-ul Release și
+# se descarcă din GHCR; serverul (1 vCPU, 2 GB) nu construiește niciodată. ARENDA_TAG din .env
+# alege versiunea.
+#
+# Stiva nu publică niciun port pe host. Proxy-ul comun ține 80/443 pentru tot serverul, face TLS
+# și ajunge la aplicație prin rețeaua externă "web", sub alias-ul ferma-arenda-app.
+#
+# În .env: SITE_DOMAIN (doar host-ul, fără https://).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  app:
+    image: ${ARENDA_REGISTRY:-ghcr.io/georgepopaev}/ferma-arenda:${ARENDA_TAG:-latest}
+    build: !reset null
+    # Accesibilă doar prin proxy-ul comun.
+    ports: !reset []
+    logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # PocketBase scrie doar în /pb/pb_data (volumul); încărcările trec prin /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      default: {}
+      web:
+        aliases:
+          # Numele țintit din repo/proxy/Caddyfile; unic în rețeaua web.
+          - ferma-arenda-app
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+networks:
+  # Creată o singură dată pe server cu `docker network create web`, comună cu proxy-ul și
+  # celelalte aplicații.
+  web:
+    external: true

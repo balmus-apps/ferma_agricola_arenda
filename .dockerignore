@@ -1,6 +1,9 @@
 pb_data
 .git
+.github
 .env
+.deploy
+scripts
 tools
 *.md
 *.zip
