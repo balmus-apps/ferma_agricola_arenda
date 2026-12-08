@@ -1,0 +1,66 @@
+# Release: construiește imaginea (linux/amd64) și o urcă în GitHub Container Registry (DEPLOY.md).
+# Nu face deploy: serverul se actualizează manual cu scripts/deploy.sh <tag>, ca celelalte aplicații de pe el.
+# Serverul doar descarcă imaginea; nu construiește niciodată (1 vCPU, 2 GB).
+#
+# - Fiecare push pe main construiește commit-ul respectiv; push-urile doar cu documentație, nu.
+# - Actions → Release → Run workflow construiește la cerere ramura aleasă.
+#
+# Imaginea primește tag-ul = primele 7 caractere ale sha-ului (ca scripts/release.sh) și "latest".
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "tools/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # GITHUB_TOKEN poate urca în ghcr.io/<proprietarul repo-ului>: niciun secret de configurat.
+  packages: write
+
+# Un singur release odată: al doilea așteaptă (build-urile s-ar întrece pentru "latest").
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        run: |
+          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          # Numele din GHCR trebuie scris cu litere mici.
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ferma-arenda" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.image }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Summary
+        run: |
+          echo "Urcat \`${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}\`." >> "$GITHUB_STEP_SUMMARY"
+          echo "Deploy pe server, ca root: \`scripts/deploy.sh ${{ steps.meta.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"

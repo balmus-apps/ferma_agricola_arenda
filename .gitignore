@@ -1,7 +1,9 @@
 pb_data/
 .env
+.deploy/
 pocketbase
 pocketbase.exe
 *.zip
 __pycache__/
 tools/seed.json
+.DS_Store
